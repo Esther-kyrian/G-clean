@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-clean - Éditeur d'images</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Times New Roman', serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
+            padding: 10px 3%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2575fc;
+        }
+
+        .logo i {
+            color: #6a11cb;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #444;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        nav a:hover {
+            color: #2575fc;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2575fc;
+            color: #2575fc;
+        }
+
+        .btn-primary {
+            background: #2575fc;
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: #2575fc;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1c64d8;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .hero {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #2575fc;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 20px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .upload-container {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .upload-container:hover {
+            border-color: #2575fc;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .upload-container i {
+            font-size: 3rem;
+            color: #2575fc;
+            margin-bottom: 15px;
+        }
+
+        .upload-container h2 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: #444;
+        }
+
+        .upload-container p {
+            color: #777;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #6a11cb;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+        .upload-btn:hover {
+            background: #5809b5;
+        }
+
+        .url-input-container {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .url-input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 50px;
+            width: 100%;
+            max-width: 400px;
+            font-size: 0.9rem;
+            margin-right: 5px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .feature-card i {
+            font-size: 2rem;
+            color: #6a11cb;
+            margin-bottom: 10px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #444;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .results {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+
+        .results h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #444;
+        }
+
+        .image-comparison {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .image-box {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+        }
+
+        .image-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #2575fc;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 250px;
+            border: 1px dashed #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f9f9f9;
+        }
+
+        .image-placeholder img,
+        .image-placeholder canvas {
+            max-width: 100%;
+            max-height: 100%;
+            transition: transform 0.3s, filter 0.3s, border-radius 0.3s, border 0.3s, opacity 0.3s, box-shadow 0.3s;
+        }
+
+        .download-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: #2575fc;
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .download-btn:hover {
+            background: #1c64d8;
+        }
+
+        .tools {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .undo-redo-tools {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .tool-btn {
+            padding: 6px 12px;
+            background: #f0f0f0;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+
+        .tool-btn:hover {
+            background: #2575fc;
+            color: white;
+        }
+
+        .tool-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .background-options,
+        .edit-options,
+        .border-options {
+            display: none;
+            margin-top: 15px;
+            text-align: center;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+
+        .bg-options-list {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .bg-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .bg-option:hover, .bg-option.active {
+            transform: scale(1.1);
+            border-color: #2575fc;
+        }
+
+        .edit-options label {
+            display: block;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .edit-options input[type="range"] {
+            width: 80%;
+           
+            background: #ddd;
+            height: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .edit-options input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #2575fc;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-left: 3px solid #2575fc;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.8rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+            font-size: 0.9rem;
+        }
+
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .color-picker-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0 5px;
+        }
+
+        .border-options .tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+            }
+            
+            .image-comparison {
+                flex-direction: column;
+            }
+            
+            .tools {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tool-btn {
+                width: 150px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+    
+    <header>
+        <div class="logo">
+            <i class="fas fa-cut"></i>
+            <span>G-clean</span>
+        </div>
+        <nav>
+            <ul>
+                <li>
+                    <b>Gis Community System</b>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Éditeur d'images G-clean de <b>Gis Community System</b></h1>
+            <p>Notre éditeur IA avancé vous permet de supprimer l'arrière-plan de vos images et d'appliquer de nombreux effets créatifs.</p>
+            
+            <div class="upload-container" id="uploadContainer">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h2>Télécharger l'image</h2>
+                <p>ou déposer un fichier, coller une image ou une URL</p>
+                
+                <div class="upload-options">
+                    <label for="fileInput" class="upload-btn">
+                        <i class="fas fa-upload"></i> Choisir un fichier
+                    </label>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    
+                    <button class="upload-btn" id="pasteBtn">
+                        <i class="fas fa-paste"></i> Coller depuis le presse-papier
+                    </button>
+                    
+                    <button class="upload-btn" id="urlBtn">
+                        <i class="fas fa-link"></i> Importer depuis une URL
+                    </button>
+                </div>
+                
+                <div class="url-input-container" id="urlInputContainer">
+                    <input type="text" class="url-input" id="imageUrl" placeholder="Collez l'URL de l'image ici">
+                    <button class="upload-btn" id="loadUrlBtn">Charger</button>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Traitement de votre image en cours...</p>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <i class="fas fa-bolt"></i>
+                <h3>Rapide et efficace</h3>
+                <p>Notre algorithme traite vos images en quelques secondes avec une précision exceptionnelle.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-layer-group"></i>
+                <h3>Arrière-plans multiples</h3>
+                <p>Choisissez parmi différents arrière-plans ou téléchargez le vôtre pour personnaliser vos images.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-magic"></i>
+                <h3>Édition avancée</h3>
+                <p>Ajustez la luminosité, le contraste et appliquez des filtres créatifs à vos images.</p>
+            </div>
+        </div>
+
+        <div class="results" id="resultsSection">
+            <h2>Résultat du traitement</h2>
+            <div class="image-comparison">
+                <div class="image-box">
+                    <h3>Image originale</h3>
+                    <div class="image-placeholder" id="originalImage">
+                        <span>Aperçu de l'image originale</span>
+                    </div>
+                </div>
+                <div class="image-box">
+                    <h3>Arrière-plan supprimé</h3>
+                    <div class="image-placeholder" id="processedImage">
+                        <span>Résultat après traitement</span>
+                        <canvas id="imageCanvas" style="display: none;"></canvas>
+                    </div>
+                    
+                    <div class="background-options" id="backgroundOptions">
+                        <h4>Changer l'arrière-plan:</h4>
+                        <div class="bg-options-list">
+                            <div class="bg-option" style="background: white;" data-color="white" title="Blanc"></div>
+                            <div class="bg-option" style="background: black;" data-color="black" title="Noir"></div>
+                            <div class="bg-option" style="background: transparent; border: 1px dashed #ccc;" data-color="transparent" title="Transparent"></div>
+                            <div class="bg-option" style="background: linear-gradient(45deg, #ff9a9e, #fad0c4);" data-gradient="45deg, #ff9a9e, #fad0c4" title="Dégradé 1"></div>
+                            <div class="bg-option" style="background: linear-gradient(45deg, #a1c4fd, #c2e9fb);" data-gradient="45deg, #a1c4fd, #c2e9fb" title="Dégradé 2"></div>
+                            <div class="bg-option" style="background: #20b2aa;" data-color="#20b2aa" title="Turquoise"></div>
+                            <div class="bg-option" style="background: #f4a460;" data-color="#f4a460" title="Corail"></div>
+                            <div class="color-picker-container" title="Sélecteur de couleur">
+                                <label for="colorPicker" style="display:none;">Couleur personnalisée</label>
+                                <input type="color" id="colorPicker" value="#ffffff">
+                            </div>
+                        </div>
+                        <label for="customBg" class="upload-btn" style="display: inline-block; margin-top: 5px; font-size: 0.8rem;">
+                            <i class="fas fa-image"></i> Image personnalisée
+                        </label>
+                        <input type="file" id="customBg" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div class="edit-options" id="editOptions">
+                        <h4>Transformations & Ajustements</h4>
+                        <label>Zoom:</label>
+                        <input type="range" id="zoom" min="50" max="200" value="100">
+                        <label>Luminosité:</label>
+                        <input type="range" id="brightness" min="0" max="200" value="100">
+                        <label>Contraste:</label>
+                        <input type="range" id="contrast" min="0" max="200" value="100">
+                        <label>Saturation:</label>
+                        <input type="range" id="saturation" min="0" max="200" value="100">
+                        <label>Opacité:</label>
+                        <input type="range" id="opacity" min="0" max="100" value="100">
+                        <label>Coins arrondis (px):</label>
+                        <input type="range" id="borderRadius" min="0" max="100" value="0">
+                        <label>Ombre portée:</label>
+                        <input type="range" id="dropShadow" min="0" max="50" value="0">
+                        
+                        <hr style="margin: 15px 0;">
+                        <h4>Filtres</h4>
+                        <div class="tools">
+                            <button class="tool-btn filter-btn" data-filter="none">Normal</button>
+                            <button class="tool-btn filter-btn" data-filter="grayscale(100%)">N&B</button>
+                            <button class="tool-btn filter-btn" data-filter="sepia(100%)">Sépia</button>
+                            <button class="tool-btn filter-btn" data-filter="blur(2px)">Flou</button>
+                            <button class="tool-btn filter-btn" data-filter="invert(100%)">Inverser</button>
+                            <button class="tool-btn filter-btn" data-filter="hue-rotate(90deg)">Couleur</button>
+                        </div>
+                        <div class="border-options" id="borderOptions">
+                            <label>Épaisseur de bordure (px):</label>
+                            <input type="range" id="borderWidth" min="10" max="40" value="0">
+                            <label for="borderColor">Couleur de la bordure:</label>
+                            <input type="color" id="borderColor" value="#000000">
+                            <label for="borderStyle">Style de bordure:</label>
+                            <select id="borderStyle">
+                                <option value="solid">Solid</option>
+                                <option value="dashed">Dashed</option>
+                                <option value="dotted">Dotted</option>
+                                <option value="double">Double</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="undo-redo-tools">
+                        <button class="tool-btn" id="undoBtn" disabled><i class="fas fa-undo"></i> Annuler</button>
+                        <button class="tool-btn" id="redoBtn" disabled><i class="fas fa-redo"></i> Rétablir</button>
+                    </div>
+
+                    <div class="tools">
+                        <button class="tool-btn" id="changeBgBtn"><i class="fas fa-plus"></i> Arrière-plan</button>
+                        <button class="tool-btn" id="editBtn"><i class="fas fa-magic"></i> Éditer</button>
+                        <button class="tool-btn" id="rotateLeftBtn"><i class="fas fa-undo"></i> Tourner gauche</button>
+                        <button class="tool-btn" id="rotateRightBtn"><i class="fas fa-redo"></i> Tourner droite</button>
+                        <button class="tool-btn" id="flipHorizontalBtn"><i class="fas fa-arrows-alt-h"></i> Retourner H</button>
+                        <button class="tool-btn" id="flipVerticalBtn"><i class="fas fa-arrows-alt-v"></i> Retourner V</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="download-btn" id="finalDownloadBtn"><i class="fas fa-arrow-down"></i> Télécharger l'image traitée</button>
+                <button class="download-btn" id="deleteImageBtn"><i class="fas fa-trash"></i> Supprimer l'image</button>
+                <button class="download-btn" id="newImageBtn" style="background: #e74c3c;"><i class="fas fa-file-upload"></i> Nouvelle image</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Gis Community System - Tous droits réservés</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadContainer = document.getElementById('uploadContainer');
+            const resultsSection = document.getElementById('resultsSection');
+            const originalImage = document.getElementById('originalImage');
+            const processedImageDiv = document.getElementById('processedImage');
+            const loadingElement = document.getElementById('loading');
+            const notification = document.getElementById('notification');
+            const urlBtn = document.getElementById('urlBtn');
+            const urlInputContainer = document.getElementById('urlInputContainer');
+            const imageUrl = document.getElementById('imageUrl');
+            const loadUrlBtn = document.getElementById('loadUrlBtn');
+            const pasteBtn = document.getElementById('pasteBtn');
+            const changeBgBtn = document.getElementById('changeBgBtn');
+            const backgroundOptions = document.getElementById('backgroundOptions');
+            const customBg = document.getElementById('customBg');
+            const finalDownloadBtn = document.getElementById('finalDownloadBtn');
+            const deleteImageBtn = document.getElementById('deleteImageBtn');
+            const newImageBtn = document.getElementById('newImageBtn');
+            const editBtn = document.getElementById('editBtn');
+            const editOptions = document.getElementById('editOptions');
+            const rotateLeftBtn = document.getElementById('rotateLeftBtn');
+            const rotateRightBtn = document.getElementById('rotateRightBtn');
+            const flipHorizontalBtn = document.getElementById('flipHorizontalBtn');
+            const flipVerticalBtn = document.getElementById('flipVerticalBtn');
+            const undoBtn = document.getElementById('undoBtn');
+            const redoBtn = document.getElementById('redoBtn');
+
+            // Sliders & Inputs
+            const zoomSlider = document.getElementById('zoom');
+            const brightnessSlider = document.getElementById('brightness');
+            const contrastSlider = document.getElementById('contrast');
+            const saturationSlider = document.getElementById('saturation');
+            const opacitySlider = document.getElementById('opacity');
+            const borderRadiusSlider = document.getElementById('borderRadius');
+            const dropShadowSlider = document.getElementById('dropShadow');
+            const borderWidthSlider = document.getElementById('borderWidth');
+            const borderColorPicker = document.getElementById('borderColor');
+            const borderStyleSelect = document.getElementById('borderStyle');
+            const colorPicker = document.getElementById('colorPicker');
+
+            let originalProcessedImage = new Image();
+            let currentImageSource = null;
+            let currentFilter = 'none';
+            let rotation = 0;
+            let flipX = 1;
+            let flipY = 1;
+
+            const history = [];
+            let historyIndex = -1;
+
+            // Gestion du drag and drop
+            uploadContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#2575fc';
+                this.style.backgroundColor = 'rgba(37, 117, 252, 0.1)';
+            });
+            
+            uploadContainer.addEventListener('dragleave', function() {
+                this.style.borderColor = '#ccc';
+                this.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+            });
+            
+            uploadContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#ccc';
+                this.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+                
+                if (e.dataTransfer.files.length) {
+                    handleImageUpload(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // Gestion de la sélection de fichier
+            fileInput.addEventListener('change', function() {
+                if (this.files.length) {
+                    handleImageUpload(this.files[0]);
+                }
+            });
+            
+            // Bouton URL
+            urlBtn.addEventListener('click', function() {
+                urlInputContainer.style.display = urlInputContainer.style.display === 'block' ? 'none' : 'block';
+            });
+            
+            // Chargement d'image depuis URL
+            loadUrlBtn.addEventListener('click', function() {
+                const url = imageUrl.value.trim();
+                if (!url) {
+                    showNotification('Veuillez entrer une URL valide', true);
+                    return;
+                }
+                loadingElement.style.display = 'block';
+                fetch(url)
+                    .then(response => response.blob())
+                    .then(blob => {
+                        const file = new File([blob], 'image.jpg', { type: blob.type });
+                        processImageWithAPI(file);
+                    })
+                    .catch(error => {
+                        loadingElement.style.display = 'none';
+                        showNotification('Impossible de charger l\'image depuis cette URL', true);
+                        console.error('Erreur de chargement URL:', error);
+                    });
+            });
+            
+            // Bouton collage
+            pasteBtn.addEventListener('click', function() {
+                showNotification('Appuyez sur Ctrl+V (Cmd+V sur Mac) pour coller une image', false);
+            });
+            
+            // Événement de collage
+            document.addEventListener('paste', function(e) {
+                if (e.clipboardData.files.length > 0) {
+                    handleImageUpload(e.clipboardData.files[0]);
+                }
+            });
+
+            // Navigation entre les options
+            changeBgBtn.addEventListener('click', function() {
+                backgroundOptions.style.display = backgroundOptions.style.display === 'block' ? 'none' : 'block';
+                editOptions.style.display = 'none';
+            });
+            
+            editBtn.addEventListener('click', function() {
+                editOptions.style.display = editOptions.style.display === 'block' ? 'none' : 'block';
+                backgroundOptions.style.display = 'none';
+            });
+
+            // Boutons de rotation et retournement
+            rotateLeftBtn.addEventListener('click', function() {
+                rotation = (rotation - 90 + 360) % 360;
+                applyTransformations();
+                saveHistory();
+            });
+
+            rotateRightBtn.addEventListener('click', function() {
+                rotation = (rotation + 90) % 360;
+                applyTransformations();
+                saveHistory();
+            });
+
+            flipHorizontalBtn.addEventListener('click', function() {
+                flipX *= -1;
+                applyTransformations();
+                saveHistory();
+            });
+
+            flipVerticalBtn.addEventListener('click', function() {
+                flipY *= -1;
+                applyTransformations();
+                saveHistory();
+            });
+
+            // Boutons Annuler/Rétablir
+            undoBtn.addEventListener('click', undo);
+            redoBtn.addEventListener('click', redo);
+
+            // Écouteurs pour les curseurs et sélecteurs d'ajustement
+            zoomSlider.addEventListener('input', applyTransformations);
+            brightnessSlider.addEventListener('input', applyAdjustmentsAndFilters);
+            contrastSlider.addEventListener('input', applyAdjustmentsAndFilters);
+            saturationSlider.addEventListener('input', applyAdjustmentsAndFilters);
+            opacitySlider.addEventListener('input', applyTransformations);
+            borderRadiusSlider.addEventListener('input', applyTransformations);
+            dropShadowSlider.addEventListener('input', applyTransformations);
+            borderWidthSlider.addEventListener('input', applyTransformations);
+            borderColorPicker.addEventListener('input', applyTransformations);
+            borderStyleSelect.addEventListener('change', applyTransformations);
+            
+            // Écouteurs pour les boutons de filtre
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.getAttribute('data-filter');
+                    applyAdjustmentsAndFilters();
+                    saveHistory();
+                });
+            });
+
+            // Options d'arrière-plan
+            document.querySelectorAll('.bg-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const color = this.getAttribute('data-color');
+                    const gradient = this.getAttribute('data-gradient');
+                    document.querySelectorAll('.bg-option').forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    applyBackground(color, gradient);
+                    saveHistory();
+                });
+            });
+
+            colorPicker.addEventListener('input', function() {
+                applyBackground(this.value, null);
+                document.querySelectorAll('.bg-option').forEach(opt => opt.classList.remove('active'));
+                saveHistory();
+            });
+            
+            // Arrière-plan personnalisé
+            customBg.addEventListener('change', function() {
+                if (this.files.length) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const bgImageUrl = e.target.result;
+                        processedImageDiv.style.backgroundImage = `url(${bgImageUrl}), url(${currentImageSource})`;
+                        processedImageDiv.style.backgroundSize = 'cover, contain';
+                        processedImageDiv.style.backgroundPosition = 'center, center';
+                        processedImageDiv.style.backgroundRepeat = 'no-repeat, no-repeat';
+                        saveHistory();
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            
+            // Téléchargement et suppression d'image
+            finalDownloadBtn.addEventListener('click', downloadFinalImage);
+            deleteImageBtn.addEventListener('click', deleteImage);
+            newImageBtn.addEventListener('click', resetAll);
+            
+            function handleImageUpload(file) {
+                if (!file.type.match('image.*')) {
+                    showNotification('Veuillez sélectionner une image valide.', true);
+                    return;
+                }
+                processImageWithAPI(file);
+            }
+            
+            // Fonction pour traiter l'image avec l'API Remove.bg
+            async function processImageWithAPI(imageFile) {
+                loadingElement.style.display = 'block';
+                resultsSection.style.display = 'none';
+                
+                const originalUrl = URL.createObjectURL(imageFile);
+                originalImage.innerHTML = `<img src="${originalUrl}" alt="Original Image" />`;
+
+                const apiKey = '4rmNvKwmFz9rrC4zih2zkvQK'; 
+                const formData = new FormData();
+                formData.append('image_file', imageFile);
+                formData.append('size', 'auto');
+                
+                try {
+                    const response = await fetch('https://api.remove.bg/v1.0/removebg', {
+                        method: 'POST',
+                        headers: {
+                            'X-Api-Key': apiKey,
+                        },
+                        body: formData,
+                    });
+            
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.errors[0].title || 'Erreur lors du traitement de l\'image.');
+                    }
+            
+                    const blob = await response.blob();
+                    const processedUrl = URL.createObjectURL(blob);
+                    
+                    originalProcessedImage.onload = function() {
+                        currentImageSource = processedUrl;
+                        displayProcessedImage();
+                        loadingElement.style.display = 'none';
+                        resultsSection.style.display = 'block';
+                        resultsSection.scrollIntoView({ behavior: 'smooth' });
+                        saveHistory();
+                    };
+                    originalProcessedImage.src = processedUrl;
+                    
+                } catch (error) {
+                    loadingElement.style.display = 'none';
+                    showNotification(error.message, true);
+                    console.error('Erreur API:', error);
+                }
+            }
+            
+            // Fonction pour afficher l'image traitée et réinitialiser les réglages
+            function displayProcessedImage() {
+                processedImageDiv.innerHTML = `<img src="${currentImageSource}" alt="Processed Image" />`;
+                processedImageDiv.style.backgroundImage = '';
+                processedImageDiv.style.backgroundColor = 'transparent';
+                resetAdjustments();
+                applyTransformations();
+            }
+
+            // Appliquer toutes les transformations
+            function applyTransformations() {
+                const imgElement = processedImageDiv.querySelector('img');
+                if (!imgElement) return;
+
+                const zoom = zoomSlider.value / 100;
+                const brightness = brightnessSlider.value;
+                const contrast = contrastSlider.value;
+                const saturation = saturationSlider.value;
+                const opacity = opacitySlider.value / 100;
+                const borderRadius = borderRadiusSlider.value;
+                const dropShadow = dropShadowSlider.value;
+                const borderWidth = borderWidthSlider.value;
+                const borderColor = borderColorPicker.value;
+                const borderStyle = borderStyleSelect.value;
+                
+                let filterString = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+                if (currentFilter !== 'none') {
+                    filterString += ` ${currentFilter}`;
+                }
+                
+                const transformString = `scale(${zoom * flipX}, ${zoom * flipY}) rotate(${rotation}deg)`;
+                
+                imgElement.style.transform = transformString;
+                imgElement.style.filter = filterString;
+                imgElement.style.opacity = opacity;
+                imgElement.style.borderRadius = `${borderRadius}px`;
+                imgElement.style.boxShadow = `0 0 ${dropShadow}px rgba(0, 0, 0, 0.5)`;
+                imgElement.style.border = `${borderWidth}px ${borderStyle} ${borderColor}`;
+            }
+
+            // Fonction pour appliquer les ajustements et les filtres
+            function applyAdjustmentsAndFilters() {
+                applyTransformations();
+                // We don't save history on every slider move for performance
+                // but we will add a listener to save when the user stops interacting
+                clearTimeout(window.applyTimeout);
+                window.applyTimeout = setTimeout(saveHistory, 500);
+            }
+
+            // Fonction pour appliquer le fond d'écran
+            function applyBackground(color, gradient) {
+                const imgElement = processedImageDiv.querySelector('img');
+                if (!imgElement) return;
+
+                let backgroundString = '';
+                if (gradient) {
+                    backgroundString = `linear-gradient(${gradient})`;
+                } else if (color === 'transparent') {
+                    backgroundString = 'transparent';
+                } else {
+                    backgroundString = color;
+                }
+
+                processedImageDiv.style.backgroundImage = (backgroundString === 'transparent' ? '' : backgroundString + ', ') + `url(${currentImageSource})`;
+                processedImageDiv.style.backgroundSize = (backgroundString === 'transparent' ? 'contain' : 'cover, contain');
+                processedImageDiv.style.backgroundPosition = (backgroundString === 'transparent' ? 'center' : 'center, center');
+                processedImageDiv.style.backgroundRepeat = (backgroundString === 'transparent' ? 'no-repeat' : 'no-repeat, no-repeat');
+            }
+
+            // Fonction pour télécharger l'image finale
+            function downloadFinalImage() {
+                if (!currentImageSource) {
+                    showNotification('Aucune image à télécharger', true);
+                    return;
+                }
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.crossOrigin = 'Anonymous';
+                img.src = currentImageSource;
+                
+                const imgElement = processedImageDiv.querySelector('img');
+                const zoom = zoomSlider.value / 100;
+
+                img.onload = () => {
+                    const finalWidth = img.width * zoom;
+                    const finalHeight = img.height * zoom;
+                    canvas.width = (rotation === 90 || rotation === 270) ? finalHeight : finalWidth;
+                    canvas.height = (rotation === 90 || rotation === 270) ? finalWidth : finalHeight;
+                    
+                    // Dessiner le fond
+                    const currentBgUrl = processedImageDiv.style.backgroundImage;
+                    const currentBgColor = processedImageDiv.style.backgroundColor;
+
+                    if (currentBgUrl && currentBgUrl.startsWith('url(')) {
+                        const bgImageUrl = /url\("?([^")]*)"?\)/.exec(currentBgUrl)[1];
+                        const bgImage = new Image();
+                        bgImage.crossOrigin = 'Anonymous';
+                        bgImage.onload = () => {
+                            ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
+                            drawAndDownload(canvas, ctx, img);
+                        };
+                        bgImage.src = bgImageUrl;
+                    } else if (currentBgColor) {
+                        ctx.fillStyle = currentBgColor;
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        drawAndDownload(canvas, ctx, img);
+                    } else {
+                        drawAndDownload(canvas, ctx, img);
+                    }
+                };
+
+                function drawAndDownload(canvas, ctx, img) {
+                    // Appliquer les transformations
+                    ctx.save();
+                    const scaleX = flipX * zoom;
+                    const scaleY = flipY * zoom;
+
+                    ctx.translate(canvas.width / 2, canvas.height / 2);
+                    ctx.rotate(rotation * Math.PI / 180);
+                    ctx.scale(scaleX, scaleY);
+                    
+                    const brightness = brightnessSlider.value;
+                    const contrast = contrastSlider.value;
+                    const saturation = saturationSlider.value;
+                    let filterString = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+                    if (currentFilter !== 'none') {
+                        filterString += ` ${currentFilter}`;
+                    }
+                    ctx.filter = filterString;
+                    
+                    ctx.globalAlpha = opacitySlider.value / 100;
+                    
+                    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+
+                    ctx.restore();
+                    
+                    // Créer l'URL et télécharger
+                    const link = document.createElement('a');
+                    link.href = canvas.toDataURL('image/png');
+                    link.download = 'image-modifiee.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    showNotification('Image téléchargée avec succès!', false);
+                }
+            }
+
+            function deleteImage() {
+                if (!currentImageSource) {
+                    showNotification('Aucune image à supprimer.', true);
+                    return;
+                }
+                resetAll();
+                showNotification('Image supprimée avec succès.', false);
+            }
+
+            function resetAll() {
+                resultsSection.style.display = 'none';
+                urlInputContainer.style.display = 'none';
+                backgroundOptions.style.display = 'none';
+                editOptions.style.display = 'none';
+                fileInput.value = '';
+                imageUrl.value = '';
+                originalImage.innerHTML = '<span>Aperçu de l\'image originale</span>';
+                processedImageDiv.innerHTML = '<span>Résultat après traitement</span>';
+                processedImageDiv.style.background = '#f9f9f9';
+                currentImageSource = null;
+                history.length = 0;
+                historyIndex = -1;
+                resetAdjustments();
+            }
+
+            function resetAdjustments() {
+                zoomSlider.value = 100;
+                brightnessSlider.value = 100;
+                contrastSlider.value = 100;
+                saturationSlider.value = 100;
+                opacitySlider.value = 100;
+                borderRadiusSlider.value = 0;
+                dropShadowSlider.value = 0;
+                borderWidthSlider.value = 0;
+                borderColorPicker.value = '#000000';
+                borderStyleSelect.value = 'solid';
+
+                currentFilter = 'none';
+                rotation = 0;
+                flipX = 1;
+                flipY = 1;
+
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector('[data-filter="none"]').classList.add('active');
+                document.querySelectorAll('.bg-option').forEach(opt => opt.classList.remove('active'));
+            }
+
+            // Fonctions pour l'historique Annuler/Rétablir
+            function saveHistory() {
+                if (!currentImageSource) return;
+                
+                // Truncate history if a new action is performed after undoing
+                if (historyIndex < history.length - 1) {
+                    history.length = historyIndex + 1;
+                }
+
+                const currentState = {
+                    transformations: {
+                        zoom: zoomSlider.value,
+                        brightness: brightnessSlider.value,
+                        contrast: contrastSlider.value,
+                        saturation: saturationSlider.value,
+                        opacity: opacitySlider.value,
+                        borderRadius: borderRadiusSlider.value,
+                        dropShadow: dropShadowSlider.value,
+                        borderWidth: borderWidthSlider.value,
+                        borderColor: borderColorPicker.value,
+                        borderStyle: borderStyleSelect.value,
+                        rotation: rotation,
+                        flipX: flipX,
+                        flipY: flipY,
+                    },
+                    filter: currentFilter,
+                    background: {
+                        bgImage: processedImageDiv.style.backgroundImage,
+                        bgColor: processedImageDiv.style.backgroundColor
+                    }
+                };
+                history.push(currentState);
+                historyIndex++;
+                updateUndoRedoButtons();
+            }
+
+            function undo() {
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    restoreState(history[historyIndex]);
+                }
+            }
+
+            function redo() {
+                if (historyIndex < history.length - 1) {
+                    historyIndex++;
+                    restoreState(history[historyIndex]);
+                }
+            }
+            
+            function restoreState(state) {
+                // Restore sliders
+                zoomSlider.value = state.transformations.zoom;
+                brightnessSlider.value = state.transformations.brightness;
+                contrastSlider.value = state.transformations.contrast;
+                saturationSlider.value = state.transformations.saturation;
+                opacitySlider.value = state.transformations.opacity;
+                borderRadiusSlider.value = state.transformations.borderRadius;
+                dropShadowSlider.value = state.transformations.dropShadow;
+                borderWidthSlider.value = state.transformations.borderWidth;
+                borderColorPicker.value = state.transformations.borderColor;
+                borderStyleSelect.value = state.transformations.borderStyle;
+
+                // Restore other variables
+                rotation = state.transformations.rotation;
+                flipX = state.transformations.flipX;
+                flipY = state.transformations.flipY;
+                currentFilter = state.filter;
+
+                // Restore background
+                processedImageDiv.style.backgroundImage = state.background.bgImage;
+                processedImageDiv.style.backgroundColor = state.background.bgColor;
+                
+                // Update UI and apply styles
+                applyTransformations();
+                updateUndoRedoButtons();
+            }
+
+            function updateUndoRedoButtons() {
+                undoBtn.disabled = historyIndex <= 0;
+                redoBtn.disabled = historyIndex >= history.length - 1;
+            }
+
+            function showNotification(message, isError) {
+                notification.textContent = message;
+                notification.className = isError ? 'notification error' : 'notification';
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
